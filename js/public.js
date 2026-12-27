@@ -67,12 +67,12 @@
   // ------------------------------------------------------------ privacy and terms: drafts for the owner to check
   const legal = (name, parts) => () => {
     title(name);
-    app.innerHTML = `<article class="about legal"><h1>${name}</h1><p class="note info">Draft. Not in force, and not checked by a lawyer. The owner’s name is still missing.</p>${parts.map(([h, t]) => `<h2>${h}</h2>${t.map((x) => `<p>${x}</p>`).join('')}`).join('')}</article>${foot}`;
+    app.innerHTML = `<article class="about legal"><h1>${name}</h1><p class="note info">Rookery is run by Nayo. These pages have not been checked by a lawyer.</p>${parts.map(([h, t]) => `<h2>${h}</h2>${t.map((x) => `<p>${x}</p>`).join('')}`).join('')}</article>${foot}`;
   };
   view('privacy', legal('Privacy Policy', [
     ['What is stored', ['Your account holds your email address and, if you sign in with Google, the name and picture on that Google account. Your progress, settings, notes and saved games are kept in this browser and with your account, so that you can study on another device.', 'Under Account you can delete the account, which removes it and everything stored with it. Under Your data you can save a copy of your progress to a file.']],
     ['Other services', ['Accounts and progress are stored by Supabase. Google provides Google sign-in and sends the confirmation and password emails. Cloudflare hosts the pages and checks that sign-up, sign-in and password reset are not being used by bots. Each has its own privacy policy, and each sees the network address you connect from.', 'The chess engine comes from Rookery itself and runs on your own device. Your games are not sent anywhere for analysis.', 'Some puzzles link to lichess.org, which has its own privacy policy. Rookery has no advertising and no visitor tracking.']],
-    ['Contact', ['Email <a href="mailto:nayopj@gmail.com">nayopj@gmail.com</a>.']],
+    ['Contact', ['Rookery is run by Nayo. Email <a href="mailto:nayopj@gmail.com">nayopj@gmail.com</a>.']],
   ]));
   view('terms', legal('Terms of Service', [
     ['Using Rookery', ['Rookery is for learning chess. Every learner needs their own account. Do not share it, copy the courses in bulk or try to reach other people’s data.']],
@@ -80,7 +80,7 @@
     ['Content', ['Lesson texts belong to Rookery unless a source is named. Many puzzles come from the Lichess puzzle database, which is free for anyone to use. What you write in your own studies and notes stays yours.']],
     ['Software by others', ['Accounts use supabase-js, under the <a href="vendor/supabase-LICENSE.txt">MIT licence</a>.', 'The chess engine is Stockfish 19, free software under the GNU General Public License: <a href="engine/LICENSE.txt">licence</a> and <a href="engine/README.txt">address of its source code</a>. The fonts Besley and Hanken Grotesk are under the SIL Open Font License: <a href="fonts/besley-LICENSE.txt">Besley</a>, <a href="fonts/hanken-grotesk-LICENSE.txt">Hanken Grotesk</a>.']],
     ['Membership', ['An account is free, and so is everything in it today. If paid membership is offered later, its price, renewal and cancellation terms will be shown here and accepted by you before any payment.']],
-    ['Contact', ['Email <a href="mailto:nayopj@gmail.com">nayopj@gmail.com</a>.']],
+    ['Contact', ['Rookery is run by Nayo. Email <a href="mailto:nayopj@gmail.com">nayopj@gmail.com</a>.']],
   ]));
 
   // ------------------------------------------------------------ account
