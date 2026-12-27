@@ -106,7 +106,7 @@
       let over = false;
       app.innerHTML = `<div class="lesson">${App.frame()}
         <aside class="coach puzzle"><div class="coach-h">${crumbs([{ t: 'Puzzles', h: '#puzzles' }, { t: name }])}<div class="row"><h1 id="pzTitle" tabindex="-1">${me === 'w' ? 'White' : 'Black'} to move</h1><span class="tag">${n} of ${set.length}</span></div></div>
-        <div class="feed" id="feed" role="status"></div><div class="coach-f"><div class="ctl" id="ctl"></div></div></aside></div>`;
+        <div class="feed" id="feed" role="status"></div><div class="coach-f"><div class="ctl" id="ctl"></div><div class="opts-row">${App.reportButton('btn sm')}</div></div></aside></div>`;
       const bd = Board($('#bd'), { orientation: me, interactive: true }); $('#bd').classList.add('interactive');
       App.bars({ fens: [fen], name: (c) => (c === me ? 'You' : 'Opponent') });
       const draw = () => { bd.render(fen, { selected: hand.sel, dots: hand.dots, arrows: list.map(([u]) => [u.slice(0, 2), u.slice(2, 4), 'hint']) }); $('#bd').setAttribute('aria-label', `${me === 'w' ? 'White' : 'Black'} to move. Play a move to add it to your list.`); };

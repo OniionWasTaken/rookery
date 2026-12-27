@@ -47,7 +47,7 @@
           <div class="coach-h">
             <div class="row"><div class="t">${crumbs([{ t: course.name, h: to('c', c) }, { t: study.name, h: to('s', c, h, si) }])}
               <h1>${game ? esc(`${surname(game.w)} – ${surname(game.b)}`) : `Line ${li + 1}`} <span class="muted" style="font-size:.9rem;font-family:var(--sans);font-weight:500">${game ? esc(game.y) : `of ${study.lines.length}`}${inSession ? ` · ${esc(App.session.title)} ${App.session.pos + 1}/${App.session.queue.length}` : ''}</span></h1>${L.name ? `<div class="varname" title="${esc(L.name)}">${esc(L.eco)} ${esc(L.name)}</div>` : ''}</div>
-              <div class="tabs"><a class="${drill ? '' : 'on'}"${drill ? '' : ' aria-current="page"'} href="${at(li, 'study')}">${game ? 'Read' : 'Learn'}</a>${game ? (study.quizzes.length ? `<a href="${to('q', c, h, si)}">Guess</a>` : '') : `<a class="${drill ? 'on' : ''}"${drill ? ' aria-current="page"' : ''} href="${at(li, 'drill')}">Drill</a>`}<a id="anTab" href="${to('analysis', c, h, si, li, 0)}">Analyze</a></div></div>
+              <div class="tabs"><a class="${drill ? '' : 'on'}"${drill ? '' : ' aria-current="page"'} href="${at(li, 'study')}">${game ? 'Read' : 'Learn'}</a>${game ? (study.quizzes.length ? `<a href="${to('q', c, h, si)}">Guess</a>` : '') : `<a class="${drill ? 'on' : ''}"${drill ? ' aria-current="page"' : ''} href="${at(li, 'drill')}">Drill</a>`}<a id="anTab" href="${to('analysis', c, h, si, li, 0)}">Analyze</a>${App.reportButton()}</div></div>
           </div>
           <div class="strip" id="strip"></div>
           <div class="feed" id="feed"></div>

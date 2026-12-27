@@ -73,10 +73,12 @@
     if (!session) { if (App.authError) location.hash = '#signin'; if (hand('')) location.reload(); return; }
     const u = session.user;
     if (hand(u.id)) { location.reload(); return new Promise(() => {}); }
-    App.user = { id: u.id, email: u.email, name: u.user_metadata?.full_name || '', plan: 'free' };
+    App.user = { id: u.id, email: u.email, name: u.user_metadata?.full_name || '', plan: 'free', username: '', avatar: '' };
     try {
       const { data: m } = await db.from('membership').select('plan,until').maybeSingle();
       if (m?.plan === 'premium' && (!m.until || new Date(m.until) > new Date())) App.user.plan = 'premium';
+      const { data: pr } = await db.from('profile').select('username,avatar').maybeSingle();
+      App.user.username = pr?.username || ''; App.user.avatar = pr?.avatar || ''; face();
       const theirs = await pull();
       if (theirs) { Object.assign(App.P.prefs, theirs.prefs); App.applyPrefs(); } // settings follow the account to a new device
       App.save(); queue(push);
@@ -101,7 +103,7 @@
   };
 
   // ------------------------------------------------------------ forms
-  const foot = '<footer class="foot"><span>Rookery</span><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Service</a></footer>';
+  const foot = '<footer class="foot"><span>Rookery</span><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Service</a><a href="#feedback">Feedback</a></footer>';
   const input = (id, label, type, auto, extra = '') => `<label for="${id}">${label}</label><input class="field" id="${id}" type="${type}" autocomplete="${auto}" required ${extra}>`;
   const email = () => input('email', 'Email', 'email', 'email'), newPass = () => input('pass', 'Password (8 characters or more)', 'password', 'new-password', 'minlength="8"');
   // Cloudflare's bot check, loaded only for the forms that make Supabase sign someone in or send mail
@@ -125,7 +127,7 @@
       e.preventDefault();
       const b = $('#auth button'), out = $('#out'); b.disabled = true; out.innerHTML = '';
       let text, bad;
-      try { if (App.wanted) sessionStorage.wanted = App.wanted; text = await send($('#email')?.value.trim(), $('#pass')?.value, check?.t.getResponse(check.id) || undefined); } catch (err) { bad = /captcha/i.test(err.message) ? 'The security check did not pass. Wait for it to finish, then try again. An ad blocker can stop it.' : err.message || 'That did not work. Try again.'; }
+      try { if (App.wanted) sessionStorage.wanted = App.wanted; text = await send($('#email')?.value.trim(), $('#pass')?.value, check?.t.getResponse(check.id) || undefined); } catch (err) { bad = /captcha/i.test(err.message) ? 'The security check did not pass. Wait for it to finish, then try again. An ad blocker can stop it.' : /not confirmed/i.test(err.message) ? 'Open the confirmation link we emailed you first. Look in your spam folder too.' : err.message || 'That did not work. Try again.'; }
       check?.t.reset(check.id); // a token works once
       if (!b.isConnected) return;
       b.disabled = false;
@@ -154,7 +156,7 @@
       const d = ok(await db.auth.signUp({ email: mail, password: pass, options: { emailRedirectTo: here(), captchaToken } }));
       if (d.session) return enter();
       $('#auth').hidden = true; // a second press would mail an unconfirmed address again
-      return 'Check your email for a confirmation link. If you already have an account, sign in instead.';
+      return 'Check your email for a confirmation link, and your spam folder. You can sign in after opening it. If you already have an account, sign in instead.';
     }, `<p class="muted switch">Already registered? <a href="#signin">Sign in</a></p>${legal}`);
     google(wanted);
   });
@@ -174,8 +176,97 @@
     form('New password', newPass(), 'Save password', async (_, pass) => { ok(await db.auth.updateUser({ password: pass })); return 'Password changed.'; }, '<p class="muted switch"><a href="#home">Home</a></p>');
   });
 
+  // ------------------------------------------------------------ feedback: kept in the project (supabase/feedback.sql), read in the dashboard
+  const MAIL = '<a href="mailto:nayopj@gmail.com">nayopj@gmail.com</a>';
+  view('feedback', () => {
+    title('Feedback');
+    const kinds = [['suggestion', 'Suggestion'], ['complaint', 'Complaint'], ['problem', 'Something is broken'], ['other', 'Something else']];
+    app.innerHTML = `<div class="setup signup"><h1>Feedback</h1>${App.user ? `<p>Tell us what to fix or add. A reply, if one is needed, goes to ${esc(App.user.email)}.</p>
+      <form id="fb"><label for="fbKind">About</label><select class="field" id="fbKind">${kinds.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+      <label for="fbText">Message</label><textarea class="field" id="fbText" rows="7" maxlength="4000" required></textarea><button class="btn primary lg">Send</button></form><div id="out" role="alert"></div>
+      <p class="small muted">You can also email ${MAIL}.</p>` : `<p>Email ${MAIL}, or <a href="#signin">sign in</a> to send a message from this page.</p>`}</div>${foot}`;
+    if (!App.user) return;
+    $('#fb').onsubmit = async (e) => {
+      e.preventDefault();
+      const b = $('#fb button'), out = $('#out'), box = $('#fbText');
+      if (!box.value.trim()) return box.focus();
+      b.disabled = true; out.innerHTML = '';
+      const { error } = await db.from('feedback').insert({ kind: $('#fbKind').value, message: box.value.trim() });
+      b.disabled = false;
+      if (!error) box.value = ''; // kept when it fails, so nothing typed is lost
+      out.innerHTML = !error ? '<p class="note good">Sent. Thank you.</p>'
+        : `<p class="note bad">${/limit/.test(error.message) ? 'You have sent a lot of messages today. Try again tomorrow' : 'The message was not sent. Try again'}, or email ${MAIL}.</p>`;
+    };
+  });
+
+  // ------------------------------------------------------------ "Report" on a lesson, quiz or puzzle: its address and the position go with it
+  const WRONG = [['position', 'Position is wrong or confusing'], ['answer', 'A good move is marked wrong'], ['explanation', 'Explanation is unclear or wrong'], ['other', 'Something else']];
+  const FLAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h12l-2 4 2 4H5"/></svg>';
+  App.reportButton = (cls = '') => (App.user ? `<button type="button" class="${cls}" data-report aria-label="Report a problem with this position">${FLAG}<span>Report</span></button>` : '');
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-report]')) return;
+    const page = location.hash.slice(1, 201), fen = $('#bd')?.board?.fen || null; // taken now: a drill moves on by itself
+    const d = document.createElement('dialog');
+    d.setAttribute('aria-label', 'Report a problem');
+    d.innerHTML = `<form class="signup"><h2>Report a problem</h2><p class="small muted">This lesson and the position on the board are sent with it.</p>
+      <label for="rKind">What is wrong?</label><select class="field" id="rKind">${WRONG.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+      <label for="rText">Details, if you like</label><textarea class="field" id="rText" rows="4" maxlength="4000"></textarea>
+      <button class="btn primary">Send</button><button type="button" class="btn" data-close>Close</button><div role="alert"></div></form>`;
+    document.body.append(d);
+    d.onkeydown = (ev) => ev.stopPropagation(); // the board's shortcuts stay out while typing
+    d.onclose = () => d.remove();
+    d.querySelector('[data-close]').onclick = () => d.close();
+    d.querySelector('form').onsubmit = async (ev) => {
+      ev.preventDefault();
+      const b = d.querySelector('.primary'), out = d.querySelector('[role=alert]'), kind = d.querySelector('#rKind').value;
+      b.disabled = true; out.innerHTML = '';
+      const { error } = await db.from('feedback').insert({ kind, message: d.querySelector('#rText').value.trim() || WRONG.find((w) => w[0] === kind)[1], page, fen });
+      if (error) { b.disabled = false; out.innerHTML = '<p class="note bad">The report was not sent. Try again later.</p>'; return; }
+      b.hidden = true; out.innerHTML = '<p class="note good">Sent. Thank you.</p>';
+    };
+    d.showModal();
+  });
+
+  // ------------------------------------------------------------ profile: a username and a small picture (supabase/update-1.sql)
+  const picture = (size) => `<img class="face ${size}" src="${esc(App.user.avatar)}" alt="">`;
+  const face = () => { const a = $('.acct'); if (a) a.innerHTML = App.user?.avatar ? picture('') : App.ic('account'); }; // the header button
+  // any picture becomes a 128px square, so what is stored stays a few kilobytes
+  async function shrink(file) {
+    const pic = await createImageBitmap(file), side = Math.min(pic.width, pic.height), c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = c.height = 128;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128); // see-through parts would turn black
+    g.drawImage(pic, (pic.width - side) / 2, (pic.height - side) / 2, side, side, 0, 0, 128, 128);
+    return c.toDataURL('image/jpeg', 0.85);
+  }
+  view('profile', () => {
+    if (!App.user) return location.replace('#signin');
+    title('Profile');
+    let pic = App.user.avatar;
+    app.innerHTML = `<div class="setup signup"><h1>Profile</h1><form id="prof">
+      <label for="uname">Username</label><input class="field" id="uname" autocomplete="nickname" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" title="3 to 20 letters, numbers or _" aria-describedby="unameHelp" value="${esc(App.user.username)}"><p class="small muted" id="unameHelp">3 to 20 letters, numbers or _</p>
+      <label for="upic">Profile picture</label><img class="face big" id="preview" alt="Your picture" ${pic ? `src="${esc(pic)}"` : 'hidden'}><input class="field" id="upic" type="file" accept="image/*">
+      <button class="btn" type="button" id="nopic" ${pic ? '' : 'hidden'}>Remove picture</button><button class="btn primary lg">Save</button></form><div id="out" role="alert"></div><p class="controls"><a href="#account">Back to Account</a></p></div>`;
+    const out = $('#out'), say = (kind, text) => { out.innerHTML = `<p class="note ${kind}">${text}</p>`; };
+    const show = () => { const img = $('#preview'); if (pic) img.src = pic; img.hidden = $('#nopic').hidden = !pic; };
+    $('#upic').onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try { pic = await shrink(file); out.innerHTML = ''; show(); } catch (x) { e.target.value = ''; say('bad', 'That file is not a picture this browser can read. Try a JPG or PNG.'); }
+    };
+    $('#nopic').onclick = () => { pic = ''; $('#upic').value = ''; show(); };
+    $('#prof').onsubmit = async (e) => {
+      e.preventDefault();
+      const b = $('#prof .primary'), username = $('#uname').value.trim();
+      b.disabled = true; out.innerHTML = '';
+      const { error } = await db.from('profile').upsert({ user_id: App.user.id, username: username || null, avatar: pic || null });
+      b.disabled = false;
+      if (error) return say('bad', error.code === '23505' ? 'That username is taken. Try another.' : 'Your profile was not saved. Try again.');
+      App.user.username = username; App.user.avatar = pic; face(); say('good', 'Saved.');
+    };
+  });
+
   // ------------------------------------------------------------ the account page (js/public.js draws the rest)
-  App.accountTop = () => (App.user ? `<p><b>${esc(App.user.name || App.user.email)}</b><br><span class="muted small">${App.user.name ? esc(App.user.email) + '. ' : ''}${App.paid() ? (App.user.plan === 'premium' ? 'Premium member.' : 'Free member.') : ''}</span></p><p class="small muted" id="syncState" role="status">${esc(status)}</p>` : '');
+  App.accountTop = () => (App.user ? `${App.user.avatar ? picture('big') : ''}<p><b>${esc(App.user.username || App.user.name || App.user.email)}</b><br><span class="muted small">${App.user.username || App.user.name ? esc(App.user.email) + '. ' : ''}${App.paid() ? (App.user.plan === 'premium' ? 'Premium member.' : 'Free member.') : ''}</span></p><p class="small muted" id="syncState" role="status">${esc(status)}</p>` : '');
   App.accountEnd = () => (App.user ? `<p class="controls"><button class="btn" id="signOut">Sign out</button><a class="btn" href="#reset">Change password</a><button class="btn danger" id="delAccount">Delete account</button></p><div id="out" role="alert"></div>` : '');
   App.accountBind = () => {
     if (!App.user) return;

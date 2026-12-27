@@ -628,3 +628,5 @@ kbd{background:var(--panel3);border:1px solid var(--line);border-bottom-width:2p
 @media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr);margin-bottom:44px} .hero figure{max-width:430px;width:100%}}
 @media(max-width:520px){.hero .controls .btn.lg{flex:1 1 100%} .hero figure .controls .btn{flex:1}}
 @media(max-width:420px){.visitor .btn.primary{display:none}} /* the page itself has the same button */
+.face{width:28px;height:28px;border-radius:50%;object-fit:cover} .face.big{width:96px;height:96px;display:block;margin-bottom:10px} .face[hidden]{display:none}
+[data-report] svg{width:16px;height:16px;margin-right:6px;vertical-align:-3px} @media(max-width:600px){.tabs [data-report]{min-width:44px} .tabs [data-report] span{display:none} .tabs [data-report] svg{margin:0;width:18px;height:18px}}

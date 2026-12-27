@@ -128,7 +128,7 @@
       app.innerHTML = `<div class="lesson">${App.frame()}
         <aside class="coach puzzle"><div class="coach-h">${crumbs([{ t: 'Puzzles', h: '#puzzles' }, { t: place }])}<div class="row"><h1 id="pzTitle"></h1>${stage ? `<span class="tag">${count} of ${stage.round}</span>` : inRow > 1 ? `<span class="tag">${inRow} in a row</span>` : ''}</div></div>
         <div class="feed" id="feed" role="status"></div><div class="coach-f"><div class="ctl" id="ctl"></div>
-        <div class="opts-row" id="more">${stage ? '' : `<button class="btn sm" data-a="prev"${past.length > 1 ? '' : ' disabled'}>Previous</button><button class="btn sm" data-a="again">Start over</button>`}<button class="btn sm" data-a="keep"${free || ask ? ' hidden' : ''}></button></div></div></aside></div>`;
+        <div class="opts-row" id="more">${stage ? '' : `<button class="btn sm" data-a="prev"${past.length > 1 ? '' : ' disabled'}>Previous</button><button class="btn sm" data-a="again">Start over</button>`}<button class="btn sm" data-a="keep"${free || ask ? ' hidden' : ''}></button>${App.reportButton('btn sm')}</div></div></aside></div>`;
       const bd = Board($('#bd'), { orientation: App.bottom(me), interactive: true });
       $('#bd').classList.add('interactive');
       const myTurn = () => !over && asked && !playing && at > 0 && fen.split(' ')[1] === me;

@@ -27,7 +27,7 @@
         <div>
           <div class="progress" style="display:flex;gap:12px;align-items:center;font-size:.8rem;color:var(--muted)"><span class="qtype">${LABEL[k]}</span><div class="bar" style="flex:1"><i style="width:${Math.round((100 * i) / pool.length)}%"></i></div><span>${i + 1}/${pool.length}</span></div>
           <div class="prompt">${esc(q.prompt)}</div>
-          <div id="area"></div>${q.hint && !test && P.prefs.hints !== 'off' ? '<div class="controls" style="margin-top:10px"><button class="btn sm" id="hint">Hint</button></div>' : ''}<div id="res" aria-live="polite"></div>
+          <div id="area"></div>${q.hint && !test && P.prefs.hints !== 'off' ? '<div class="controls" style="margin-top:10px"><button class="btn sm" id="hint">Hint</button></div>' : ''}<div id="res" aria-live="polite"></div><div class="controls" style="margin-top:14px">${App.reportButton('btn sm')}</div>
         </div></div>`);
       const bd = Board($('#bd'), { orientation: App.bottom(side || (white ? 'w' : 'b')), interactive: k !== 'mc' });
       $('#bd').classList.toggle('interactive', k !== 'mc');

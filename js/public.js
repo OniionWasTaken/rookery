@@ -4,14 +4,14 @@
 (function () {
   'use strict';
   const { $, $$, app, esc, ic, byId, title, view, moveSound } = App;
-  const PUBLIC = ['welcome', 'join', 'signin', 'forgot', 'reset', 'privacy', 'terms'];
+  const PUBLIC = ['welcome', 'join', 'signin', 'forgot', 'reset', 'privacy', 'terms', 'feedback'];
   // On the computer it is developed on, the site also opens without an account. Anywhere else a lesson needs a session (js/account.js).
   const preview = App.preview = location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   App.isPublic = (page) => PUBLIC.includes(page);
   App.mayOpen = (page) => PUBLIC.includes(page) || !!App.user || preview;
 
   const soon = preview ? '<p class="small muted soon"><a href="#home">Open the preview on this computer</a></p>' : '';
-  const foot = '<footer class="foot"><span>Rookery</span><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Service</a></footer>';
+  const foot = '<footer class="foot"><span>Rookery</span><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Service</a><a href="#feedback">Feedback</a></footer>';
 
   // ------------------------------------------------------------ landing page
   // Légal's mate, an old pattern; the words are ours.
@@ -70,7 +70,7 @@
     app.innerHTML = `<article class="about legal"><h1>${name}</h1><p class="note info">Rookery is run by Nayo. These pages have not been checked by a lawyer.</p>${parts.map(([h, t]) => `<h2>${h}</h2>${t.map((x) => `<p>${x}</p>`).join('')}`).join('')}</article>${foot}`;
   };
   view('privacy', legal('Privacy Policy', [
-    ['What is stored', ['Your account holds your email address and, if you sign in with Google, the name and picture on that Google account. Your progress, settings, notes and saved games are kept in this browser and with your account, so that you can study on another device.', 'Under Account you can delete the account, which removes it and everything stored with it. Under Your data you can save a copy of your progress to a file.']],
+    ['What is stored', ['Your account holds your email address and, if you sign in with Google, the name and picture on that Google account. Your progress, settings, notes and saved games are kept in this browser and with your account, so that you can study on another device.', 'A username and profile picture, if you choose them, are kept with your account and shown only to you.', 'Feedback you send is kept with your account, so that the owner can read it and reply by email. A report from a lesson also records which lesson and position you were on.', 'Under Account you can delete the account, which removes it and everything stored with it. Under Your data you can save a copy of your progress to a file.']],
     ['Other services', ['Accounts and progress are stored by Supabase. Google provides Google sign-in and sends the confirmation and password emails. Cloudflare hosts the pages and checks that sign-up, sign-in and password reset are not being used by bots. Each has its own privacy policy, and each sees the network address you connect from.', 'The chess engine comes from Rookery itself and runs on your own device. Your games are not sent anywhere for analysis.', 'Some puzzles link to lichess.org, which has its own privacy policy. Rookery has no advertising and no visitor tracking.']],
     ['Contact', ['Rookery is run by Nayo. Email <a href="mailto:nayopj@gmail.com">nayopj@gmail.com</a>.']],
   ]));
@@ -88,7 +88,7 @@
     title('Account');
     const row = (h, t, d) => `<a class="pathstep" href="${h}"><div><h2>${t}</h2><p class="muted small">${d}</p></div><span class="muted">${ic('right')}</span></a>`;
     app.innerHTML = `<div class="setup"><h1>Account</h1>${App.accountTop() || `<p class="note info">You are not signed in. <a href="#signin">Sign in</a>. ${Store.works() ? 'Your progress is kept in this browser only.' : 'This browser is blocking storage, so progress is lost when you close the page.'}</p>`}
-      <div class="pathlist rows">${row('#prefs', 'Learning preferences', `Rating, pathway, puzzles and hints. Pathway now: ${esc(App.myPath().name.toLowerCase())}.`)}${row('#my/progress', 'Progress', 'What you know and what needs work.')}${row('#data', 'Your data', 'Save, load or erase your progress.')}${App.paid() ? row('#premium', 'Free and Premium', 'What each one includes.') : ''}${row('#privacy', 'Privacy Policy', 'What is stored, and where.')}${row('#terms', 'Terms of Service', 'The rules for using Rookery.')}</div>${App.planSwitch()}${App.accountEnd()}</div>`;
+      <div class="pathlist rows">${App.user ? row('#profile', 'Profile', 'Username and picture.') : ''}${row('#prefs', 'Learning preferences', `Rating, pathway, puzzles and hints. Pathway now: ${esc(App.myPath().name.toLowerCase())}.`)}${row('#my/progress', 'Progress', 'What you know and what needs work.')}${row('#data', 'Your data', 'Save, load or erase your progress.')}${App.paid() ? row('#premium', 'Free and Premium', 'What each one includes.') : ''}${row('#privacy', 'Privacy Policy', 'What is stored, and where.')}${row('#terms', 'Terms of Service', 'The rules for using Rookery.')}${row('#feedback', 'Feedback', 'Send a suggestion, a complaint or a problem.')}</div>${App.planSwitch()}${App.accountEnd()}</div>`;
     App.accountBind();
   });
 })();
