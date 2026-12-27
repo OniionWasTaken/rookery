@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101a16">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Rookery</title>
+<meta name="description" content="Rookery teaches chess on the board: openings, tactics, strategy, endgames and master games, with the reason behind each move.">
+<meta name="application-name" content="Rookery">
+<meta property="og:site_name" content="Rookery">
+<meta property="og:title" content="Rookery: learn the reason behind every move">
+<meta property="og:description" content="Chess courses, puzzles and annotated games, from first steps to tournament preparation.">
+<meta property="og:type" content="website">
+
+<link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/chess.js"></script>
+<script src="js/pgn.js"></script>
+<script src="js/explain.js"></script>
+<script src="js/store.js"></script>
+</head>
+<body>
+<a class="skip" id="skip" href="#app">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#home"><img class="logo" src="icon.svg" alt="" width="32" height="32"><span>Rookery</span></a>
+  <nav aria-label="Main">
+    <div class="links">
+      <a href="#home" data-nav="home">Home</a>
+      <a href="#learn" data-nav="learn">Learn</a>
+      <a class="l2" href="#openings" data-nav="openings">Openings</a>
+      <a href="#puzzles" data-nav="practice">Practice</a>
+      <a href="#review" data-nav="review">Review <span class="badge" id="dueBadge" hidden></span></a>
+      <a class="l3" href="#analysis" data-nav="analysis">Analysis</a>
+      <a class="l3" href="#my" data-nav="my">My study</a>
+      <button class="navbtn" id="moreBtn" popovertarget="pages">More</button>
+    </div>
+    <div class="settings">
+      <button class="iconbtn" id="setBtn" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="pop" title="Settings"></button>
+      <div class="pop" id="pop" role="dialog" aria-label="Settings" hidden></div>
+    </div>
+    <a class="iconbtn acct" href="#account" data-nav="account" aria-label="Account" title="Account"></a>
+  </nav>
+  <div class="visitor"><a class="btn" href="#signin">Sign in</a><a class="btn primary" href="#join">Create account</a></div>
+</header>
+<nav id="pages" popover aria-label="More pages">
+  <div><h2>Courses</h2><a href="#learn">Learning paths</a><a href="#openings">Openings</a><a href="#learn/tactics">Tactics</a><a href="#learn/strategy">Strategy</a><a href="#learn/endgames">Endgames</a><a href="#learn/games">Master games</a></div>
+  <div><h2>Practice</h2><a href="#puzzles">Puzzles</a><a href="#endgames">Endgames</a><a href="#plans">Planning</a><a href="#vision">Board vision</a><a href="#play">Play the bot</a><a href="#review">Review</a></div>
+  <div><h2>Your work</h2><a href="#analysis">Analysis</a><a href="#my">My study</a><a href="#my/progress">Progress</a><a href="#glossary">Glossary</a><a href="#account">Account</a></div>
+</nav>
+<main id="app" tabindex="-1"><p class="muted pad loading">Loading…</p></main>
+<div id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+<script src="data/index.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/core.js"></script>
+<script src="js/board.js"></script>
+<script src="js/home.js"></script>
+<script src="js/public.js"></script>
+<script src="js/membership.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="js/account.js"></script>
+<script src="js/course.js"></script>
+<script src="js/lesson.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/sheet.js"></script>
+<script src="js/vision-make.js"></script>
+<script src="js/vision.js"></script>
+<script src="js/review.js"></script>
+<script src="js/puzzles.js"></script>
+<script src="js/train.js"></script>
+<script src="js/analysis.js"></script>
+<script src="js/mylog.js"></script>
+<script src="js/gamereview.js"></script>
+<script src="js/play.js"></script>
+<script src="js/explorer.js"></script>
+<script src="js/endgame.js"></script>
+<script src="js/plan.js"></script>
+<script src="js/games.js"></script>
+<script src="js/search.js"></script>
+<script src="js/mastery.js"></script>
+<script src="js/mystudy.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sync.js"></script>
+</body>
+</html>
